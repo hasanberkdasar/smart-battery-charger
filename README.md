@@ -4,6 +4,8 @@
 [![Hardware](https://img.shields.io/badge/Hardware-Rev%202.0%20(Schematic%20Verified)-2EA44F?style=flat-square)](hardware/v2-altium/sbc%20sematik.SchDoc)
 [![ERC](https://img.shields.io/badge/Schematic%20ERC-0%20Errors-brightgreen?style=flat-square)](hardware/v2-altium/sbc%20sematik.SchDoc)
 [![Simulation](https://img.shields.io/badge/Simulation-MATLAB%20%2F%20Simulink-0076A8?style=flat-square)](simulation/simulink/)
+[![LTspice](https://img.shields.io/badge/LTspice-Worst--Case%20%26%20Monte%20Carlo-6E40C9?style=flat-square)](simulation/ltspice/)
+[![Firmware](https://img.shields.io/badge/Firmware-STM32%20C99%20%7C%2027%2F27%20Tests-03234B?style=flat-square&logo=stmicroelectronics)](firmware/stm32/)
 [![PCB Layout](https://img.shields.io/badge/PCB%20Layout-Planned%20(Rev%202.1)-orange?style=flat-square)](#development-status--roadmap-pcb-layout-planned)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue?style=flat-square)](LICENSE)
 
@@ -116,6 +118,32 @@ A 100% native **MATLAB/Simulink (`R2026b`, `ode23t`, zero extra toolboxes requir
 
 ---
 
+## LTspice Worst-Case (-40..+85 °C) & Monte Carlo Analysis
+
+<p align="center">
+  <img src="docs/images/ltspice_worst_case.png" alt="Smart Battery Charger Rev 2.0 — LTspice Worst-Case & Monte Carlo" width="100%" />
+</p>
+
+Two batch SPICE decks in [`simulation/ltspice/`](simulation/ltspice/) validate extreme operating corners and component tolerances using **LTspice 26.1.1**:
+
+- **Input Reverse Polarity & `80 kHz` Gate Driver (`-40 °C`, `+25 °C`, `+85 °C`)** ([`smart_charger_protection_wc.cir`](simulation/ltspice/smart_charger_protection_wc.cir)):
+  - Under `-24 V` reverse input, `Q1` (`AOD409`) holds `V_IN_PROT = -0.35 nV` with only `66.4 pA` reverse fuse leakage (`F1` completely unstressed); under `+24 V / 3 A` forward load, `V_IN_PROT = 23.78–23.79 V`.
+  - Across `-40..+85 °C`, the push-pull gate driver holds `Q2 V_GS(on)` cleanly at **`-9.19 V` to `-9.41 V`**, with average resistor dissipation **`6.2–7.3 mW`** on `R14 (330 Ω)` and **`22.8–22.9 mW`** on `R9 (1.8 kΩ)` (far below `0603` `100 mW` rating).
+- **100-Run `1%` Tolerance Monte Carlo** ([`smart_charger_mc_sensing.cir`](simulation/ltspice/smart_charger_mc_sensing.cir)):
+  - `V_SENSE` (`47 kΩ / 10 kΩ ±1%` at `12.60 V`): **`2.1784 – 2.2401 V`** (mean `2.2094 V`, $1\sigma = 15.88\,\text{mV}$).
+  - `I_SENSE` (`20 mΩ ±1%` + `INA180A2 ±1%` + `150 µV` offset at `3.00 A`): **`2.9410 – 3.0565 V`** (mean `3.0002 V`, $1\sigma = 28.57\,\text{mV}$).
+
+---
+
+## Embedded Firmware (STM32 C99 — CC/CV State Machine)
+
+A hardware-independent, MISRA-clean **C99 firmware stack** and **STM32 HAL template** live in [`firmware/stm32/`](firmware/stm32/), mapped directly to `J2` (`B6B-XH-A`):
+
+- **Modules:** [`charger_config.h`](firmware/stm32/inc/charger_config.h) (`1S–3S Li-ion` / `12 V SLA` presets), [`charger_adc.c`](firmware/stm32/src/charger_adc.c) (12-bit scaling + Steinhart-Hart Beta `10 kΩ` NTC + open/short fault flags), [`charger_pi.c`](firmware/stm32/src/charger_pi.c) (anti-windup unified CC/CV PI), [`charger_fsm.c`](firmware/stm32/src/charger_fsm.c) (`IDLE → PRECHARGE → CC → CV → FULL / FAULT` with latched zero-duty protection), and [`main_stm32_hal.c`](firmware/stm32/src/main_stm32_hal.c) (`TIM1` `80 kHz` PWM + `ADC1` DMA + `USART2` telemetry).
+- **Host Unit Tests Verified (`gcc -std=c99 -Wall -Wextra -Werror`):** All **27/27 assertions PASS** ([`test_charger_fsm.c`](firmware/stm32/tests/test_charger_fsm.c)), covering ADC/NTC accuracy, missing/reverse battery lockout (`0 V → FAULT`), deep-discharge precharge recovery (`8.4 V → 0.3 A → 3.0 A`), full closed-loop `CC → CV → FULL` (`V_max = 12.602 V`), and latched `OTP (60 °C)`, `OCP (4.0 A)`, `OVP (13.3 V)` shutdowns.
+
+---
+
 ## Bill of Materials (BOM — Rev 2.0, 54 Components)
 
 All components use global manufacturer part numbers (MPNs) verified on **Ultra Librarian** and **SnapMagic (SnapEDA)** for Altium Designer 26:
@@ -160,6 +188,8 @@ All components use global manufacturer part numbers (MPNs) verified on **Ultra L
 - [x] **Rev 1.0 — KiCad 10 Prototype Archive** (`hardware/v1-kicad-legacy/`)
 - [x] **Rev 2.0 — Altium Designer 26 Modular 6-Block Schematic** (`0 ERC errors`, verified MPNs & pinouts)
 - [x] **Rev 2.0 — MATLAB/Simulink `80 kHz` CC/CV & ADC Verification** (`simulation/simulink/`)
+- [x] **Rev 2.0 — LTspice Worst-Case (`-40..+85 °C`) & 100-Run Monte Carlo Analysis** (`simulation/ltspice/`)
+- [x] **Rev 2.0 — STM32 C99 CC/CV Control Firmware & Host Unit Tests (`27/27` Pass)** (`firmware/stm32/`)
 - [ ] **Rev 2.1 — 2-Layer `2 oz` Cu PCB Layout (Planned):**
   - Replace `0603` generic placeholders with locked footprint models and verify `BC817`/`BC807` SOT-23 pad `2↔3` mapping.
   - Route broad `2 oz` Top copper pours (`VIN_RAW`, `VIN_FUSED`, `VIN_PROT`, controlled `SW` island, `VOUT_BUCK`, `BAT_PROT`, `BAT_RAW`).
@@ -172,10 +202,12 @@ All components use global manufacturer part numbers (MPNs) verified on **Ultra L
 
 ## Repository Structure
 
-- `docs/images/` — Rev 2.0 block schematic (`schematic_v2.jpg`), Simulink CC/CV plot (`simulink_cc_cv.png`), `80 kHz` switching detail (`simulink_switching_80khz.png`), and `v1-kicad/` legacy renders
+- `docs/images/` — Rev 2.0 block schematic (`schematic_v2.jpg`), Simulink CC/CV & `80 kHz` plots, LTspice worst-case/Monte Carlo (`ltspice_worst_case.png`), and `v1-kicad/` renders
+- `firmware/stm32/` — Modular C99 CC/CV state machine, STM32 HAL integration template, `Makefile`, and unit test suite (`27/27` assertions pass)
 - `hardware/v2-altium/` — Altium Designer 26 project (`Smart Battery Charger.PrjPcb`, `sbc sematik.SchDoc`) — PCB layout scheduled for Rev 2.1
 - `hardware/v1-kicad-legacy/` — Original KiCad 10 prototype (`Smartbattrycharger.kicad_*`) preserved for design evolution reference
 - `simulation/simulink/` — Native MATLAB/Simulink `80 kHz` CC/CV model ([SmartBatteryCharger_Rev2.slx](simulation/simulink/SmartBatteryCharger_Rev2.slx)) and build/plot script ([build_smart_charger_sim.m](simulation/simulink/build_smart_charger_sim.m))
+- `simulation/ltspice/` — LTspice worst-case (`-40..+85 °C`), Monte Carlo (`N=100`) `.cir` decks and MATLAB plotting script ([plot_ltspice_charger.m](simulation/ltspice/plot_ltspice_charger.m))
 - `LICENSE` — MIT License
 
 ---

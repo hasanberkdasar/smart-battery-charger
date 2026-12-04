@@ -1,0 +1,47 @@
+* Smart Battery Charger Rev 2.0 - Worst-Case Input RPP & 80kHz Gate Driver (-40C / 25C / 85C)
+* Run: LTspice.exe -b -ascii smart_charger_protection_wc.cir
+
+* --- SUBCIRCUIT A: Input Reverse Polarity (-24V -> +24V) ---
+* F1 (30m) + Q1 (AOD409) + D1 (10V Zener) + R3 (100k) + CR1 (33V TVS) + 8 Ohm Load (3A)
+V_in_rpp vin_raw 0 PWL(0 -24 1.99m -24 2.01m 24 6m 24)
+R_f1 vin_raw vin_fused 0.030
+M_q1 vin_fused q1_g vin_prot vin_prot AOD409_MOD
+D_z1 q1_g vin_prot BZT52C10
+R_r3 q1_g 0 100k
+D_cr1 0 vin_prot SMBJ33A
+C_in_bulk vin_prot 0 220u IC=0
+R_load_rpp vin_prot 0 8.0
+
+* --- SUBCIRCUIT B: 80 kHz Push-Pull High-Side Gate Driver (at VIN=24V) ---
+* Matches Rev 2.0: R10=1k, R13=10k, U5=BC817, R14=330, R9=1.8k, CR5=10V, U7=BC817, U6=BC807, R11=10, R12=10k
+V_drv_bus vbus 0 24.0
+V_pwm pwm_in 0 PULSE(0 3.3 2u 15n 15n 6.25u 12.5u)
+R_r10 pwm_in q3_b 1k
+R_r13 q3_b 0 10k
+Q_u5 drv_in q3_b q3_e BC817_40
+R_r14 q3_e 0 330
+R_r9 vbus drv_in 1.8k
+D_cr5 drv_in vbus BZT52C10
+Q_u7 vbus drv_in drv_out BC817_40
+Q_u6 0 drv_in drv_out BC807_40
+R_r11 drv_out q2_g 10
+R_r12 q2_g vbus 10k
+* Equivalent Q2 (AOD409) total gate charge / Ciss ~ 1.6 nF
+C_q2_gate vbus q2_g 1.6n
+
+.model AOD409_MOD PMOS(Level=1 Vto=-2.2 Kp=18 Rd=0.020 Rs=0.015 Cgdmax=400p Cgs=1.2n)
+.model BZT52C10 D(Is=1e-12 Rs=1.5 Bv=10.0 Ibv=5m)
+.model SMBJ33A D(Is=1e-12 Rs=0.15 Bv=36.7 Ibv=1m Cjo=400p)
+.model BC817_40 NPN(Is=1e-14 Bf=350 Vaf=80 Ikf=0.5 Rc=0.2 Re=0.1 Cje=12p Cjc=6p Tf=0.5n Tr=10n)
+.model BC807_40 PNP(Is=1e-14 Bf=350 Vaf=80 Ikf=0.5 Rc=0.2 Re=0.1 Cje=15p Cjc=8p Tf=0.6n Tr=12n)
+
+.step temp list -40 25 85
+.tran 0 6m 0 200n
+.meas tran vprot_rev MIN V(vin_prot) FROM 0 TO 1.9m
+.meas tran i_fuse_rev MAX abs(I(R_f1)) FROM 0.2m TO 1.9m
+.meas tran vprot_fwd AVG V(vin_prot) FROM 4m TO 6m
+.meas tran vgs_q1 AVG V(q1_g,vin_prot) FROM 4m TO 6m
+.meas tran vgs_q2_on MIN V(q2_g,vbus) FROM 20u TO 50u
+.meas tran p_r14_avg AVG (V(q3_e)*V(q3_e)/330) FROM 20u TO 70u
+.meas tran p_r9_avg AVG ((V(vbus,drv_in)**2)/1800) FROM 20u TO 70u
+.end

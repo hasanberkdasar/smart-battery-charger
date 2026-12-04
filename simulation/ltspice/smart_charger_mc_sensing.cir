@@ -1,0 +1,28 @@
+* Smart Battery Charger Rev 2.0 - 100-Run Monte Carlo Sensing Accuracy (1% Resistors + INA180A2 Tol)
+* Tests V_SENSE at V_BAT = 12.60 V and I_SENSE at I_BAT = 3.00 A
+* Run: LTspice.exe -b smart_charger_mc_sensing.cir
+
+.param run=1
+.param r2_val=mc(47k, 0.01)
+.param r4_val=mc(10k, 0.01)
+.param rsh_val=mc(0.02, 0.01)
+.param g_ina=mc(50, 0.01)
+.param v_os=gauss(0.00015)
+
+* Voltage divider R2 (47k) / R4 (10k)
+V_bat bat_prot 0 12.60
+R_2 bat_prot v_sense {r2_val}
+R_4 v_sense 0 {r4_val}
+
+* High-side shunt R7 (20 mOhm) + INA180A2 (50 V/V +/-1%, Vos +/-150 uV) + 1.6 kHz RC
+I_chg 0 v_shunt 3.00
+R_sh v_shunt 0 {rsh_val}
+E_ina i_sense_raw 0 VALUE={ (V(v_shunt) + v_os) * g_ina }
+R_1 i_sense_raw i_sense 1k
+R_load_adc i_sense 0 100MEG
+
+.step param run 1 100 1
+.op
+.meas op v_sense_mc PARAM V(v_sense)
+.meas op i_sense_mc PARAM V(i_sense)
+.end
