@@ -6,14 +6,14 @@
 [![Simulation](https://img.shields.io/badge/Simulation-MATLAB%20%2F%20Simulink-0076A8?style=flat-square)](simulation/simulink/)
 [![LTspice](https://img.shields.io/badge/LTspice-Worst--Case%20%26%20Monte%20Carlo-6E40C9?style=flat-square)](simulation/ltspice/)
 [![Firmware](https://img.shields.io/badge/Firmware-STM32%20C99%20%7C%2027%2F27%20Tests-03234B?style=flat-square&logo=stmicroelectronics)](firmware/stm32/)
-[![PCB Layout](https://img.shields.io/badge/PCB%20Layout-Planned%20(Rev%202.1)-orange?style=flat-square)](#development-status--roadmap-pcb-layout-planned)
+[![PCB Layout](https://img.shields.io/badge/PCB%20Layout-Placement%20Done%20%7C%20Routing%20Upcoming-blue?style=flat-square)](#pcb-layout--3d-placement-rev-21--routing-upcoming)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue?style=flat-square)](LICENSE)
 
 A programmable **15–24 V DC to 3.0–14.8 V / 3.0 A continuous PWM Buck Battery Charger** power stage designed for **1S–3S Li-ion / LiFePO4** and **12 V Lead-Acid (SLA)** packs, controlled by an external `3.3 V` MCU (`STM32`, `ESP32`, `RP2040`, etc.) via an isolated, keyed **JST-XH** interface.
 
 Redesigned from the early KiCad 10 prototype (**Rev 1.0**) in **Altium Designer 26** and verified through **80 kHz cycle-by-cycle MATLAB/Simulink CC/CV switching simulations**, **Rev 2.0** introduces a **7-layer bidirectional protection architecture**, a **non-saturating push-pull high-side gate driver**, **`INA180A2` high-side Kelvin current sensing (`1.00 V/A`)**, a **40 V-rated `3.3 V` auxiliary LDO**, and **NTC battery temperature monitoring**.
 
-> **Project Status:** Rev 2.0 schematic (`0 ERC errors`) and Simulink CC/CV verification are complete. **2-layer `2 oz` Cu PCB layout, DRC verification, and JLCPCB manufacturing outputs are scheduled for Rev 2.1** (see the [Development Roadmap](#development-status--roadmap-pcb-layout-planned)).
+> **Project Status:** Rev 2.0 schematic (`0 ERC errors`), Simulink CC/CV simulation, LTspice worst-case/Monte Carlo, STM32 C99 firmware (`27/27` tests), and **Rev 2.1 `95.0 × 55.0 mm` 2-layer `2 oz` Cu PCB placement** (`54/54` footprints, `4× M3` holes, `BC817` pin `2↔3` verified, `0` 3D collisions) are complete. **Copper routing, Bottom GND plane, and DRC verification are upcoming** (see the [Development Roadmap](#development-status--roadmap-routing-upcoming)).
 
 ---
 
@@ -84,6 +84,38 @@ The schematic ([sbc sematik.SchDoc](hardware/v2-altium/sbc%20sematik.SchDoc)) is
 | **`J4` (Battery Output)** | `1935161` (`5.0 mm` 2P THT) | `1`: `BAT+` (`3.0–14.8 V`) · `2`: `BAT−` (`GND`) |
 | **`J2` (MCU Interface)** | `B6B-XH-A(LF)(SN)` (`2.50 mm` 6P Shrouded) | `1`: `3V3_AUX` · `2`: `GND` · `3`: `PWM_IN` · `4`: `V_SENSE` · `5`: `I_SENSE` · `6`: `TEMP_NTC` |
 | **`J3` (NTC Thermistor)** | `B2B-XH-A` (`2.50 mm` 2P Shrouded) | `1`: `TEMP_NTC` (`10 kΩ` NTC) · `2`: `GND` |
+
+---
+
+## PCB Layout & 3D Placement (Rev 2.1 — Routing Upcoming)
+
+The **95.0 × 55.0 mm**, **2-layer FR-4 (`2 oz / 70 µm` Cu)** PCB placement ([sbcpcb.PcbDoc](hardware/v2-altium/sbcpcb.PcbDoc)) is complete in **Altium Designer 26** with **54/54 footprints assigned**, **zero 3D collisions**, and verified JLCPCB design rules.
+
+<p align="center">
+  <img src="docs/images/pcb_v2_3d_top.jpg" alt="Smart Battery Charger Rev 2.1 — Altium 3D Top Render (0 Collisions)" width="100%" />
+</p>
+
+<p align="center">
+  <img src="docs/images/pcb_v2_2d_placement.png" alt="Smart Battery Charger Rev 2.1 — Altium 2D Component Placement" width="100%" />
+</p>
+
+<p align="center">
+  <img src="docs/images/pcb_v2_placement_map.png" alt="Smart Battery Charger Rev 2.1 — True-to-Scale 95.0 × 55.0 mm Placement Map" width="100%" />
+</p>
+
+| PCB Parameter | Rev 2.1 Specification |
+| --- | --- |
+| **Board Outline** | **`95.0 × 55.0 mm`**, `4× M3` NPTH corner mounting holes (`Ø3.2 mm` drill, `4.5 / 90.5`, `4.5 / 50.5 mm`) |
+| **Stackup & Assembly** | **2-Layer FR-4**, `1.6 mm` total thickness, **`2 oz (70 µm)`** Top & Bottom Cu, Top-Side SMT |
+| **Design Rules (JLCPCB)** | `0.25 mm` clearance, `PWR_HIGH` net class (`9` power nets, `1.5–6.0 mm`), `0.8 / 0.4 mm` vias, `0.30 mm` board-edge clearance |
+| **Footprint & Pin Verification** | **54/54** footprints imported (`0` generic placeholders); **`U5 / U7` (`BC817-40,215`) SOT-23 Pin `2↔3` (`C↔E`)** verified against Nexperia datasheet |
+| **Placement Quality** | Straight left-to-right `3 A` power corridor (`J1 → F1 → Q1 → C1–C3 → Q2 → L1 → C7–C10 → R7 → CR4 → Q3 → F2 → J4`), tight `Q2–CR2` loop, `0` 3D collisions |
+
+> **Upcoming — PCB Routing:** Copper routing is the next step on [sbcpcb.PcbDoc](hardware/v2-altium/sbcpcb.PcbDoc):
+> - Top-layer **`2 oz` solid copper pours** across the `9` high-current nets (with a tightly bounded `SW` island).
+> - Dedicated differential **Kelvin sense pair** from the inner pad edges of `R7` (`20 mΩ`) directly to `U1` (`INA180A2` pins `3` & `4`).
+> - Short, clean **`80 kHz` gate-drive routing** from Zone 5 (`U5–U7`, `R11`) straight into `Q2` Gate.
+> - **Uninterrupted Bottom `GND` plane** with `0.8 / 0.4 mm` tented stitching vias and full **`0 DRC`** sign-off.
 
 ---
 
@@ -183,28 +215,29 @@ All components use global manufacturer part numbers (MPNs) verified on **Ultra L
 
 ---
 
-## Development Status & Roadmap (PCB Layout Planned)
+## Development Status & Roadmap (Routing Upcoming)
 
 - [x] **Rev 1.0 — KiCad 10 Prototype Archive** (`hardware/v1-kicad-legacy/`)
 - [x] **Rev 2.0 — Altium Designer 26 Modular 6-Block Schematic** (`0 ERC errors`, verified MPNs & pinouts)
 - [x] **Rev 2.0 — MATLAB/Simulink `80 kHz` CC/CV & ADC Verification** (`simulation/simulink/`)
 - [x] **Rev 2.0 — LTspice Worst-Case (`-40..+85 °C`) & 100-Run Monte Carlo Analysis** (`simulation/ltspice/`)
 - [x] **Rev 2.0 — STM32 C99 CC/CV Control Firmware & Host Unit Tests (`27/27` Pass)** (`firmware/stm32/`)
-- [ ] **Rev 2.1 — 2-Layer `2 oz` Cu PCB Layout (Planned):**
-  - Replace `0603` generic placeholders with locked footprint models and verify `BC817`/`BC807` SOT-23 pad `2↔3` mapping.
-  - Route broad `2 oz` Top copper pours (`VIN_RAW`, `VIN_FUSED`, `VIN_PROT`, controlled `SW` island, `VOUT_BUCK`, `BAT_PROT`, `BAT_RAW`).
-  - Implement dedicated differential **Kelvin sense traces** from `R7` (`20 mΩ` shunt) directly to `INA180A2` pins `3` & `4`.
-  - Uninterrupted Bottom `GND` plane with dense stitching vias, `4× M3` corner mounting holes, and `0 DRC` verification.
-- [ ] **Rev 2.1 — JLCPCB Manufacturing Package:** Export verified Gerbers (`.GKO`), JLCPCB BOM (LCSC part numbers), CPL Pick & Place, and 3D STEP/renders.
+- [x] **Rev 2.1 (Part 1) — `95.0 × 55.0 mm` `2-Layer / 2 oz` Cu PCB Placement & Rules** (`hardware/v2-altium/sbcpcb.PcbDoc` — `54/54` footprints, `4× M3` NPTH holes, `BC817` SOT-23 Pin `2↔3` verified, `PWR_HIGH` net class, `0` 3D collisions)
+- [ ] **Rev 2.1 (Upcoming) — PCB Copper Routing, Bottom GND Plane & `0 DRC`:**
+  - Pour broad `2 oz` Top copper islands (`VIN_RAW`, `VIN_FUSED`, `VIN_PROT`, tightly bounded `SW` island, `VOUT_BUCK`, `SHUNT_OUT`, `BAT_PROT`, `BAT_FUSED`, `BAT_RAW`).
+  - Route dedicated differential **Kelvin sense traces** from `R7` (`20 mΩ` shunt) inner pad edges directly to `INA180A2` pins `3` & `4`.
+  - Complete short `80 kHz` gate-drive routing (`U5–U7 → R11 → Q2_G`) and `3V3_AUX`/ADC signal routes.
+  - Pour an uninterrupted Bottom `GND` plane with `0.8 / 0.4 mm` tented stitching vias and pass **`0 DRC` verification**.
+- [ ] **Rev 2.1 — JLCPCB Manufacturing Package:** Export verified Gerbers (`.GKO`), JLCPCB BOM (LCSC part numbers), CPL Pick & Place, and final routed 3D STEP/renders.
 - [ ] **Rev 2.2 — MCU CC/CV Firmware & Bench Bring-Up:** Publish `STM32`/`ESP32` `80 kHz` CC/CV control firmware alongside bench efficiency, thermal imaging, and ripple scope captures.
 
 ---
 
 ## Repository Structure
 
-- `docs/images/` — Rev 2.0 block schematic (`schematic_v2.jpg`), Simulink CC/CV & `80 kHz` plots, LTspice worst-case/Monte Carlo (`ltspice_worst_case.png`), and `v1-kicad/` renders
+- `docs/images/` — Rev 2.0 block schematic (`schematic_v2.jpg`), Rev 2.1 PCB 3D/2D placement & map (`pcb_v2_3d_top.jpg`, `pcb_v2_2d_placement.png`, `pcb_v2_placement_map.png`), Simulink CC/CV & `80 kHz` plots, LTspice worst-case/Monte Carlo (`ltspice_worst_case.png`), and `v1-kicad/` renders
 - `firmware/stm32/` — Modular C99 CC/CV state machine, STM32 HAL integration template, `Makefile`, and unit test suite (`27/27` assertions pass)
-- `hardware/v2-altium/` — Altium Designer 26 project (`Smart Battery Charger.PrjPcb`, `sbc sematik.SchDoc`) — PCB layout scheduled for Rev 2.1
+- `hardware/v2-altium/` — Altium Designer 26 project (`Smart Battery Charger.PrjPcb`, `sbc sematik.SchDoc`, `sbcpcb.PcbDoc` — `95 × 55 mm` placement complete, copper routing upcoming)
 - `hardware/v1-kicad-legacy/` — Original KiCad 10 prototype (`Smartbattrycharger.kicad_*`) preserved for design evolution reference
 - `simulation/simulink/` — Native MATLAB/Simulink `80 kHz` CC/CV model ([SmartBatteryCharger_Rev2.slx](simulation/simulink/SmartBatteryCharger_Rev2.slx)) and build/plot script ([build_smart_charger_sim.m](simulation/simulink/build_smart_charger_sim.m))
 - `simulation/ltspice/` — LTspice worst-case (`-40..+85 °C`), Monte Carlo (`N=100`) `.cir` decks and MATLAB plotting script ([plot_ltspice_charger.m](simulation/ltspice/plot_ltspice_charger.m))
@@ -215,7 +248,7 @@ All components use global manufacturer part numbers (MPNs) verified on **Ultra L
 ## Safety Disclaimer
 
 > [!WARNING]
-> This is an **open-source hardware design** shared for educational, engineering, and prototyping purposes. Lithium-ion and lead-acid batteries store high energy and pose fire, explosion, and thermal-runaway hazards if overcharged, over-discharged, shorted, or wired incorrectly. At **Rev 2.0**, the Altium schematic and Simulink simulation are complete, while the Rev 2.1 PCB layout and physical bench qualification are still pending. Independently validate all PCB rules, component ratings, firmware protections, and thermal limits before connecting a real battery. All use is at your own risk.
+> This is an **open-source hardware design** shared for educational, engineering, and prototyping purposes. Lithium-ion and lead-acid batteries store high energy and pose fire, explosion, and thermal-runaway hazards if overcharged, over-discharged, shorted, or wired incorrectly. At **Rev 2.1 (Placement)**, the Altium schematic, Simulink/LTspice simulations, STM32 C99 unit tests, and PCB component placement are complete, while **copper routing, `0 DRC` sign-off, and physical bench qualification are upcoming**. Independently validate all PCB rules, component ratings, firmware protections, and thermal limits before connecting a real battery. All use is at your own risk.
 
 ---
 
