@@ -95,14 +95,6 @@ The **95.0 × 55.0 mm**, **2-layer FR-4 (`2 oz / 70 µm` Cu)** PCB placement ([s
   <img src="docs/images/pcb_v2_3d_top.jpg" alt="Smart Battery Charger Rev 2.1 — Altium 3D Top Render (0 Collisions)" width="100%" />
 </p>
 
-<p align="center">
-  <img src="docs/images/pcb_v2_2d_placement.png" alt="Smart Battery Charger Rev 2.1 — Altium 2D Component Placement" width="100%" />
-</p>
-
-<p align="center">
-  <img src="docs/images/pcb_v2_placement_map.png" alt="Smart Battery Charger Rev 2.1 — True-to-Scale 95.0 × 55.0 mm Placement Map" width="100%" />
-</p>
-
 | PCB Parameter | Rev 2.1 Specification |
 | --- | --- |
 | **Board Outline** | **`95.0 × 55.0 mm`**, `4× M3` NPTH corner mounting holes (`Ø3.2 mm` drill, `4.5 / 90.5`, `4.5 / 50.5 mm`) |
@@ -235,7 +227,7 @@ All components use global manufacturer part numbers (MPNs) verified on **Ultra L
 
 ## Repository Structure
 
-- `docs/images/` — Rev 2.0 block schematic (`schematic_v2.jpg`), Rev 2.1 PCB 3D/2D placement & map (`pcb_v2_3d_top.jpg`, `pcb_v2_2d_placement.png`, `pcb_v2_placement_map.png`), Simulink CC/CV & `80 kHz` plots, LTspice worst-case/Monte Carlo (`ltspice_worst_case.png`), and `v1-kicad/` renders
+- `docs/images/` — Rev 2.0 block schematic (`schematic_v2.jpg`), Rev 2.1 PCB 3D render (`pcb_v2_3d_top.jpg`), Simulink CC/CV & `80 kHz` plots, LTspice worst-case/Monte Carlo (`ltspice_worst_case.png`), and `v1-kicad/` renders
 - `firmware/stm32/` — Modular C99 CC/CV state machine, STM32 HAL integration template, `Makefile`, and unit test suite (`27/27` assertions pass)
 - `hardware/v2-altium/` — Altium Designer 26 project (`Smart Battery Charger.PrjPcb`, `sbc sematik.SchDoc`, `sbcpcb.PcbDoc` — `95 × 55 mm` placement complete, copper routing upcoming)
 - `hardware/v1-kicad-legacy/` — Original KiCad 10 prototype (`Smartbattrycharger.kicad_*`) preserved for design evolution reference
